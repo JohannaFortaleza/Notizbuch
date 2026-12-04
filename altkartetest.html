@@ -31,64 +31,6 @@
 <!-- Plugin zum Drehen der Karte -->
 <script src="https://cdn.jsdelivr.net/npm/leaflet-rotate@0.6.2/dist/leaflet-rotate.js"></script>
 <script>
-// ------------------------------------------------------------------
-// Gedrehtes Bild-Overlay: Das Bild wird über drei Ecken platziert
-// (oben links, oben rechts, unten links). Kein Plugin nötig.
-// ------------------------------------------------------------------
-L.RotatedImage = L.ImageOverlay.extend({
-  initialize: function (url, obenLinks, obenRechts, untenLinks, options) {
-    this._ol = L.latLng(obenLinks);
-    this._or = L.latLng(obenRechts);
-    this._ul = L.latLng(untenLinks);
-    var ur = L.latLng(this._or.lat + this._ul.lat - this._ol.lat,
-                      this._or.lng + this._ul.lng - this._ol.lng);
-    L.ImageOverlay.prototype.initialize.call(this, url,
-      L.latLngBounds([this._ol, this._or, this._ul, ur]), options);
-  },
-  onAdd: function (map) {
-    L.ImageOverlay.prototype.onAdd.call(this, map);
-    var self = this;
-    this._image.addEventListener('load', function () { self._reset(); });
-  },
-  _platziere: function (toPoint) {
-    var img = this._image;
-    var w = img.naturalWidth, h = img.naturalHeight;
-    if (!w || !h) return;                       // Bild noch nicht geladen
-    var ol = toPoint(this._ol), or = toPoint(this._or), ul = toPoint(this._ul);
-    img.style.width = w + 'px';
-    img.style.height = h + 'px';
-    img.style.transformOrigin = '0 0';
-    img.style.transform = 'matrix(' +
-      (or.x - ol.x) / w + ',' + (or.y - ol.y) / w + ',' +
-      (ul.x - ol.x) / h + ',' + (ul.y - ol.y) / h + ',' +
-      ol.x + ',' + ol.y + ')';
-  },
-  _reset: function () {
-    var map = this._map;
-    this._platziere(function (ll) { return map.latLngToLayerPoint(ll); });
-  },
-  _animateZoom: function (e) {
-    var map = this._map;
-    this._platziere(function (ll) { return map._latLngToNewLayerPoint(ll, e.zoom, e.center); });
-  }
-});
-
-// ------------------------------------------------------------------
-// Karte
-// ------------------------------------------------------------------
-// Drehwinkel: so stehen die Beschriftungen der Karte von 1856 aufrecht
-var DREHUNG = 156.68;
-
-var map = L.map('map', {
-  rotate: true,
-  bearing: DREHUNG,
-  touchRotate: false,      // Spieler sollen die Karte nicht verdrehen
-  shiftKeyRotate: false,
-  rotateControl: false
-}).setView([50.91848, 14.05482], 16);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19, attribution: '&copy; OpenStreetMap'
-}).addTo(map);
 
 // Ecken des Bildes koenigstein-1856.jpg (berechnet aus 4 Passpunkten)
 var altkarte = new L.RotatedImage('koenigstein-1856.jpg',
